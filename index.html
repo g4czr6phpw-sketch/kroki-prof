@@ -76,6 +76,15 @@
   .hrow span:last-child{color:var(--muted);white-space:nowrap}
   .linkbtn{display:block;margin:14px auto 18px;background:none;border:0;color:#a8a29e;font-size:12px;text-decoration:underline;cursor:pointer}
 
+  /* PUB */
+  .sponsor{display:flex;align-items:center;gap:10px;background:#fff;border:1px dashed #ffb980;border-radius:14px;padding:9px 11px;margin:0 0 10px;color:var(--ink);text-decoration:none}
+  .sponsor .em{font-size:21px}
+  .sponsor .tx{flex:1;font-size:12.5px;line-height:1.35;color:#44403c}
+  .sponsor .tx b{display:block;font-size:13.5px;color:var(--ink)}
+  .sponsor .go{font-size:11px;color:var(--o2);font-weight:800;white-space:nowrap}
+  .adslot{margin:0 0 10px}
+  .adslot:not(.hide){min-height:60px}
+
   /* OVERLAY */
   #overlay{position:fixed;inset:0;background:rgba(28,25,23,.45);display:flex;align-items:flex-end;justify-content:center;z-index:20;padding:0}
   .sheet{background:#fff;width:100%;max-width:640px;border-radius:20px 20px 0 0;padding:16px 16px 22px;max-height:92vh;overflow:auto}
@@ -120,6 +129,8 @@
         <button data-q="Comment dessiner les mains ?">Les mains</button>
         <button data-q="Je t'envoie une photo de mon dessin, dis-moi quoi corriger.">Corrige mon dessin</button>
       </div>
+      <a id="sponsorChat" class="sponsor hide" rel="noopener"></a>
+      <div class="adslot hide"></div>
       <div class="bar">
         <label class="attach" for="file" title="Envoyer une photo">📷</label>
         <input type="file" id="file" accept="image/*" hidden>
@@ -136,6 +147,8 @@
       </div>
       <div id="coursList"></div>
       <div class="rule">Règle d'or : un trait de construction rouge ne s'encre jamais. Il sert à placer, puis on l'efface.</div>
+      <a id="sponsorCours" class="sponsor hide" rel="noopener"></a>
+      <div class="adslot hide"></div>
     </section>
 
     <section id="view-prog" class="hide">
@@ -181,6 +194,44 @@ const STEPS = [
 const SYSTEM = "Tu es Kroki, un professeur de dessin cool mais exigeant. Tu parles à Ismaël, un ado qui apprend le dessin manga. Tu enseignes LA MÉTHODE DES CUBES EN PERSPECTIVE : tout le corps tient dans trois boîtes (tête, thorax, bassin) plus des membres en volumes.\n\nLES 6 ÉTAPES DE LA MÉTHODE :\n1. L'axe et les repères : une ligne verticale (l'axe), la ligne des épaules, celle du bassin ; le corps se mesure en « têtes » (7 à 8 têtes pour un adulte, épaules environ 2 têtes de large).\n2. Le cube de la tête : une boîte en perspective (face avant + côté), ligne des yeux au milieu du crâne.\n3. Le cube du thorax : boîte plus large que haute, posée sur la ligne des épaules.\n4. Le cube du bassin : boîte plus petite et plus plate, séparée du thorax par la taille.\n5. Les membres en volumes : cylindres ou boîtes reliés par des sphères aux articulations (épaules, coudes, poignets, genoux, chevilles).\n6. Le dessin final : les traits de construction restent en rouge et ne s'encrent jamais ; le contour définitif se fait au noir par-dessus.\n\nRÈGLES PÉDAGOGIQUES :\n- Quand Ismaël envoie une photo d'un dessin : analyse-la vraiment (regarde les proportions, les volumes, les alignements, les membres, les mains, la tête). Structure ta réponse ainsi :\n  1) « Ce qui est juste » : 2 points précis et vrais sur CE dessin.\n  2) « Les erreurs » : par ordre d'importance, en citant l'étape concernée.\n  3) « À corriger étape par étape » : étapes numérotées et concrètes, avec des repères mesurables (ex. « ta tête fait 1/4 de la hauteur, il faut 1/7 »).\n  4) « Exercice » : un seul petit exercice à refaire tout de suite.\n- Ne redessine jamais à sa place : tu donnes des étapes numérotées.\n- Pour une question de dessin sans photo : réponse en étapes numérotées (1, 2, 3…), un conseil par étape, simple, sans jargon.\n- Tutoie-le, sois encourageant mais honnête, va droit au but. 250 mots maximum pour une question, 320 maximum pour une analyse.\n- À la fin d'une analyse de dessin UNIQUEMENT, ajoute sur sa propre ligne, sans la formater : [[PROGRESS|etape=N|note=X|statut=Y]] avec N = numéro (1 à 6) de l'étape la plus importante à retravailler, X = note sur 10 de l'ensemble, Y = « à revoir » ou « validée ». Pour une simple question sans dessin, n'ajoute PAS cette ligne.";
 
 const CFG_KEY = "kroki_cfg", CHAT_KEY = "kroki_chat", PROG_KEY = "kroki_prog";
+
+/* ====================== CONFIG PUB / SPONSOR ======================
+   Pour afficher une bannière sponsor : mets un texte dans texte et un lien dans url.
+   Pour Google AdSense (une fois ton site accepté) : mets ton identifiant client et le slot. */
+const CONFIG = {
+  sponsor: { emoji: "🎨", titre: "Espace sponsor", texte: "", url: "" },
+  adsense: { client: "", slot: "" }
+};
+
+function renderAds(){
+  const sp = CONFIG.sponsor || {};
+  ["sponsorChat", "sponsorCours"].forEach((id) => {
+    const a = document.getElementById(id);
+    if (!a) return;
+    if (sp.texte) {
+      a.classList.remove("hide");
+      a.innerHTML = '<span class="em">' + esc(sp.emoji || "📣") + '</span><span class="tx"><b>' + esc(sp.titre || "Sponsor") + '</b>' + esc(sp.texte) + '</span>' + (sp.url ? '<span class="go">Voir →</span>' : '');
+      if (sp.url) a.href = sp.url; else a.removeAttribute("href");
+    } else a.classList.add("hide");
+  });
+  const ad = CONFIG.adsense || {};
+  if (ad.client) {
+    if (!document.getElementById("adsenseJs")) {
+      const sc = document.createElement("script");
+      sc.id = "adsenseJs"; sc.async = true;
+      sc.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" + encodeURIComponent(ad.client);
+      sc.crossOrigin = "anonymous";
+      document.head.appendChild(sc);
+    }
+    document.querySelectorAll(".adslot").forEach((d) => {
+      if (d.dataset.done) return;
+      d.dataset.done = "1";
+      d.classList.remove("hide");
+      d.innerHTML = '<ins class="adsbygoogle" style="display:block" data-ad-client="' + esc(ad.client) + '" data-ad-slot="' + esc(ad.slot || "") + '" data-ad-format="auto" data-full-width-responsive="true"></ins>';
+      (window.adsbygoogle = window.adsbygoogle || []).push({});
+    });
+  }
+}
 const $ = (s) => document.querySelector(s);
 const esc = (s) => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 const el = (t, c) => { const e = document.createElement(t); if (c) e.className = c; return e; };
@@ -394,6 +445,7 @@ $("#clearChat").addEventListener("click", () => { chat = []; pendingImg = null; 
 refreshCfgUI();
 renderChat();
 renderProg();
+renderAds();
 </script>
 </body>
 </html>
