@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kroki — ton prof de dessin</title>
+<style>
+  :root{--o:#ff7a1a;--o2:#e85d00;--ink:#1c1917;--muted:#78716c;--bg:#faf7f2;--card:#fff;--line:#ece5db;--green:#15803d;--amber:#b45309}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+  body{min-height:100vh}
+  .app{max-width:640px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+  header{display:flex;align-items:center;gap:10px;padding:12px 14px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+  .logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#ff9a3d,#ff6a00);color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;box-shadow:0 4px 10px rgba(255,122,26,.3)}
+  header h1{font-size:18px;margin:0;line-height:1.1}
+  header .sub{font-size:11.5px;color:var(--muted);margin:2px 0 0}
+  #cfgDot{margin-left:auto;width:9px;height:9px;border-radius:50%;background:#d6d3d1;display:inline-block}
+  #cfgDot.on{background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.18)}
+  #settingsBtn{margin-left:auto;border:1px solid var(--line);background:#fff;width:38px;height:38px;border-radius:12px;font-size:18px;cursor:pointer}
+  #cfgDot{margin-left:0;margin-right:4px}
+  .tabs{display:flex;gap:6px;padding:8px 12px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:65px;z-index:4}
+  .tab{flex:1;border:0;background:transparent;padding:9px 6px;border-radius:10px;font-size:13.5px;font-weight:600;color:var(--muted);cursor:pointer}
+  .tab.active{background:#fff1e4;color:var(--o2)}
+  main{flex:1;display:flex;flex-direction:column}
+  section{padding:12px 12px 0;flex:1}
+  .hide{display:none !important}
+
+  /* CHAT */
+  #msgs{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding-bottom:8px;min-height:45vh}
+  .msg{display:flex;gap:8px;align-items:flex-end;max-width:100%}
+  .msg.me{flex-direction:row-reverse}
+  .av{flex:0 0 32px;width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;background:#ffe7d1;color:var(--o2)}
+  .msg.me .av{background:#e7e5e4;color:#44403c}
+  .bubble{padding:10px 12px;border-radius:16px;font-size:14.5px;line-height:1.5;background:#fff;border:1px solid var(--line);max-width:84%;overflow-wrap:anywhere}
+  .msg.me .bubble{background:var(--o);border-color:var(--o);color:#fff;border-bottom-right-radius:5px}
+  .msg.bot .bubble{border-bottom-left-radius:5px}
+  .bubble .pic{display:block;max-width:180px;border-radius:10px;margin-bottom:6px}
+  #sugg{display:flex;gap:7px;overflow-x:auto;padding:6px 0 8px;scrollbar-width:none}
+  #sugg::-webkit-scrollbar{display:none}
+  #sugg button{flex:0 0 auto;border:1px solid #ffd2a8;background:#fff8f1;color:var(--o2);padding:8px 11px;border-radius:999px;font-size:12.5px;font-weight:600;cursor:pointer}
+  .bar{display:flex;align-items:flex-end;gap:7px;padding:8px;background:#fff;border:1px solid var(--line);border-radius:18px;position:sticky;bottom:8px;margin-bottom:10px;box-shadow:0 6px 20px rgba(28,25,23,.06)}
+  .attach{flex:0 0 40px;height:40px;border-radius:12px;background:#fff1e4;color:var(--o2);display:flex;align-items:center;justify-content:center;font-size:19px;cursor:pointer}
+  #chatInput{flex:1;border:0;outline:0;resize:none;font:inherit;font-size:14.5px;padding:8px 4px;max-height:120px;background:transparent}
+  #sendBtn{flex:0 0 40px;height:40px;border:0;border-radius:12px;background:var(--o);color:#fff;font-size:17px;cursor:pointer}
+  #preview{position:relative;flex:0 0 auto;margin-bottom:2px}
+  #prevImg{height:40px;width:40px;object-fit:cover;border-radius:10px;border:2px solid var(--o);display:block}
+  #rmPrev{position:absolute;top:-7px;right:-7px;width:20px;height:20px;border-radius:50%;border:0;background:#1c1917;color:#fff;font-size:11px;line-height:1;cursor:pointer}
+  .typing span{display:inline-block;animation:bl 1s infinite alternate;font-size:18px;color:var(--muted)}
+  @keyframes bl{from{opacity:.25}to{opacity:1}}
+
+  /* COURS */
+  .hero{background:linear-gradient(135deg,#fff1e4,#ffe3cc);border:1px solid #ffd2a8;border-radius:16px;padding:13px 14px;margin-bottom:12px}
+  .hero b{color:var(--o2)}
+  .hero p{margin:5px 0 0;font-size:13.5px;line-height:1.45;color:#57534e}
+  .step{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 13px;margin-bottom:10px;display:flex;gap:11px}
+  .num{flex:0 0 34px;height:34px;border-radius:11px;background:var(--o);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:15px}
+  .step h3{margin:0 0 4px;font-size:15px}
+  .step p{margin:0;font-size:13.5px;line-height:1.45;color:#44403c}
+  .tip{margin-top:7px;font-size:12.5px;color:var(--o2);background:#fff7ef;border-radius:9px;padding:6px 8px}
+  .rule{margin:4px 0 18px;background:#1c1917;color:#fde68a;border-radius:14px;padding:11px 13px;font-size:13px;line-height:1.45}
+
+  /* PROGRES */
+  .pstat{display:flex;gap:8px;margin-bottom:12px}
+  .pbox{flex:1;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+  .pbox b{display:block;font-size:22px;color:var(--o2)}
+  .pbox span{font-size:11px;color:var(--muted)}
+  .pstep{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;display:flex;align-items:center;gap:10px}
+  .pstep .nm{flex:1;font-size:13.5px;font-weight:600}
+  .pstep .det{font-size:11px;color:var(--muted);font-weight:400;margin-top:2px}
+  .badge{font-size:11px;font-weight:700;padding:4px 8px;border-radius:999px;white-space:nowrap}
+  .b-ok{background:#dcfce7;color:var(--green)}
+  .b-no{background:#ffedd5;color:var(--amber)}
+  .b-todo{background:#f5f5f4;color:var(--muted)}
+  .hist h3{font-size:13px;color:var(--muted);margin:16px 0 6px;text-transform:uppercase;letter-spacing:.4px}
+  .hrow{display:flex;justify-content:space-between;gap:8px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin-bottom:6px;font-size:13px}
+  .hrow span:last-child{color:var(--muted);white-space:nowrap}
+  .linkbtn{display:block;margin:14px auto 18px;background:none;border:0;color:#a8a29e;font-size:12px;text-decoration:underline;cursor:pointer}
+
+  /* OVERLAY */
+  #overlay{position:fixed;inset:0;background:rgba(28,25,23,.45);display:flex;align-items:flex-end;justify-content:center;z-index:20;padding:0}
+  .sheet{background:#fff;width:100%;max-width:640px;border-radius:20px 20px 0 0;padding:16px 16px 22px;max-height:92vh;overflow:auto}
+  .sheet h2{margin:0 0 4px;font-size:17px}
+  .sheet .note{font-size:12.5px;color:var(--muted);margin:0 0 12px;line-height:1.45}
+  .field{margin-bottom:10px}
+  .field label{display:block;font-size:12px;font-weight:600;color:#57534e;margin-bottom:4px}
+  .field input{width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:11px;font-size:14px;background:#fafaf9}
+  .row{display:flex;gap:8px;margin-top:6px}
+  .btn{flex:1;border:0;border-radius:12px;padding:11px;font-size:14px;font-weight:700;cursor:pointer}
+  .btn.primary{background:var(--o);color:#fff}
+  .btn.ghost{background:#f5f5f4;color:#44403c}
+  .btn.danger{background:#fff1f2;color:#be123c;margin-top:10px;flex:0 0 100%;font-size:12.5px;padding:9px}
+  #toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%) translateY(20px);background:#1c1917;color:#fff;padding:9px 14px;border-radius:999px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:30;max-width:90vw;text-align:center}
+  #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="logo">K</div>
+    <div>
+      <h1>Kroki</h1>
+      <p class="sub">Ton prof de dessin — la méthode des cubes</p>
+    </div>
+    <span id="cfgDot" title="IA"></span>
+    <button id="settingsBtn" aria-label="Réglages">⚙</button>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-view="chat">💬 Prof</button>
+    <button class="tab" data-view="cours">📚 Le cours</button>
+    <button class="tab" data-view="prog">⭐ Mes progrès</button>
+  </nav>
+
+  <main>
+    <section id="view-chat">
+      <div id="msgs"></div>
+      <div id="sugg">
+        <button data-q="Comment dessiner une tête de face ?">Une tête de face</button>
+        <button data-q="Explique-moi les proportions du corps humain.">Les proportions</button>
+        <button data-q="Comment dessiner les mains ?">Les mains</button>
+        <button data-q="Je t'envoie une photo de mon dessin, dis-moi quoi corriger.">Corrige mon dessin</button>
+      </div>
+      <div class="bar">
+        <label class="attach" for="file" title="Envoyer une photo">📷</label>
+        <input type="file" id="file" accept="image/*" hidden>
+        <div id="preview" class="hide"><img id="prevImg" alt=""><button id="rmPrev" aria-label="Retirer">✕</button></div>
+        <textarea id="chatInput" rows="1" placeholder="Écris ta question ou envoie une photo de ton dessin…"></textarea>
+        <button id="sendBtn" aria-label="Envoyer">➤</button>
+      </div>
+    </section>
+
+    <section id="view-cours" class="hide">
+      <div class="hero">
+        <b>La méthode des cubes</b>
+        <p>Tout le corps tient dans trois boîtes : <b>tête</b>, <b>thorax</b>, <b>bassin</b>. On les construit en rouge (traits de construction), puis on encre en noir par-dessus.</p>
+      </div>
+      <div id="coursList"></div>
+      <div class="rule">Règle d'or : un trait de construction rouge ne s'encre jamais. Il sert à placer, puis on l'efface.</div>
+    </section>
+
+    <section id="view-prog" class="hide">
+      <div class="pstat">
+        <div class="pbox"><b id="pCount">0</b><span>dessins analysés</span></div>
+        <div class="pbox"><b id="pAvg">—</b><span>note moyenne /10</span></div>
+        <div class="pbox"><b id="pOk">0</b><span>étapes validées</span></div>
+      </div>
+      <div id="progList"></div>
+      <div class="hist" id="histBox"></div>
+      <button class="linkbtn" id="resetProg">Effacer mes progrès</button>
+    </section>
+  </main>
+</div>
+
+<div id="overlay" class="hide">
+  <div class="sheet">
+    <h2>Réglages de l'IA</h2>
+    <p class="note">Kroki a besoin d'une clé API pour vraiment regarder tes dessins. Prends une clé sur platform.openai.com (ou openrouter.ai), colle-la ici : elle reste uniquement sur cet appareil.</p>
+    <div class="field"><label for="cfgKey">Clé API</label><input id="cfgKey" type="password" placeholder="sk-…" autocomplete="off"></div>
+    <div class="field"><label for="cfgModel">Modèle (doit voir les images)</label><input id="cfgModel" value="gpt-4o-mini"></div>
+    <div class="field"><label for="cfgBase">URL de l'API</label><input id="cfgBase" value="https://api.openai.com/v1"></div>
+    <div class="row">
+      <button class="btn ghost" id="closeCfg">Fermer</button>
+      <button class="btn primary" id="saveCfg">Enregistrer</button>
+    </div>
+    <button class="btn danger" id="clearChat">Effacer la conversation</button>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+/* ============================ DONNÉES ============================ */
+const STEPS = [
+  {n:1, t:"L'axe et les repères", d:"Trace une ligne verticale : l'axe du corps. Ajoute la ligne des épaules et celle du bassin. Mesure en « têtes » : un adulte fait 7 à 8 têtes de haut, les épaules environ 2 têtes de large.", tip:"Commence toujours par l'axe, même pour un personnage en mouvement."},
+  {n:2, t:"Le cube de la tête", d:"Construis la tête comme une boîte en perspective : la face avant, puis le côté. La ligne des yeux se place à peu près au milieu de la hauteur du crâne.", tip:"Le nez, la bouche et les oreilles viennent en dernier, une fois le cube juste."},
+  {n:3, t:"Le cube du thorax", d:"Une boîte plus large que haute, posée sur la ligne des épaules. Elle peut s'incliner : c'est elle qui donne la direction du buste.", tip:"Le thorax est le plus gros volume : c'est lui qui porte tout le personnage."},
+  {n:4, t:"Le cube du bassin", d:"Une boîte plus petite et plus plate, sous le thorax, séparée par un espace (la taille). Elle s'incline dans l'autre sens pour créer un déhanché.", tip:"Vérifie tes trois boîtes : tête, thorax, bassin. Si elles sont justes, le reste tient."},
+  {n:5, t:"Les membres en volumes", d:"Bras et jambes sont des cylindres ou des boîtes reliés par des sphères aux articulations : épaules, coudes, poignets, genoux, chevilles.", tip:"Pense « bâton + sphère », jamais « ligne simple »."},
+  {n:6, t:"Le dessin final", d:"Garde tes traits de construction en rouge et ne les encre jamais. Passe le contour définitif au noir par-dessus, puis efface le rouge.", tip:"Un contour propre et continu, pas de petits traits hachés."}
+];
+
+const SYSTEM = "Tu es Kroki, un professeur de dessin cool mais exigeant. Tu parles à Ismaël, un ado qui apprend le dessin manga. Tu enseignes LA MÉTHODE DES CUBES EN PERSPECTIVE : tout le corps tient dans trois boîtes (tête, thorax, bassin) plus des membres en volumes.\n\nLES 6 ÉTAPES DE LA MÉTHODE :\n1. L'axe et les repères : une ligne verticale (l'axe), la ligne des épaules, celle du bassin ; le corps se mesure en « têtes » (7 à 8 têtes pour un adulte, épaules environ 2 têtes de large).\n2. Le cube de la tête : une boîte en perspective (face avant + côté), ligne des yeux au milieu du crâne.\n3. Le cube du thorax : boîte plus large que haute, posée sur la ligne des épaules.\n4. Le cube du bassin : boîte plus petite et plus plate, séparée du thorax par la taille.\n5. Les membres en volumes : cylindres ou boîtes reliés par des sphères aux articulations (épaules, coudes, poignets, genoux, chevilles).\n6. Le dessin final : les traits de construction restent en rouge et ne s'encrent jamais ; le contour définitif se fait au noir par-dessus.\n\nRÈGLES PÉDAGOGIQUES :\n- Quand Ismaël envoie une photo d'un dessin : analyse-la vraiment (regarde les proportions, les volumes, les alignements, les membres, les mains, la tête). Structure ta réponse ainsi :\n  1) « Ce qui est juste » : 2 points précis et vrais sur CE dessin.\n  2) « Les erreurs » : par ordre d'importance, en citant l'étape concernée.\n  3) « À corriger étape par étape » : étapes numérotées et concrètes, avec des repères mesurables (ex. « ta tête fait 1/4 de la hauteur, il faut 1/7 »).\n  4) « Exercice » : un seul petit exercice à refaire tout de suite.\n- Ne redessine jamais à sa place : tu donnes des étapes numérotées.\n- Pour une question de dessin sans photo : réponse en étapes numérotées (1, 2, 3…), un conseil par étape, simple, sans jargon.\n- Tutoie-le, sois encourageant mais honnête, va droit au but. 250 mots maximum pour une question, 320 maximum pour une analyse.\n- À la fin d'une analyse de dessin UNIQUEMENT, ajoute sur sa propre ligne, sans la formater : [[PROGRESS|etape=N|note=X|statut=Y]] avec N = numéro (1 à 6) de l'étape la plus importante à retravailler, X = note sur 10 de l'ensemble, Y = « à revoir » ou « validée ». Pour une simple question sans dessin, n'ajoute PAS cette ligne.";
+
+const CFG_KEY = "kroki_cfg", CHAT_KEY = "kroki_chat", PROG_KEY = "kroki_prog";
+const $ = (s) => document.querySelector(s);
+const esc = (s) => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const el = (t, c) => { const e = document.createElement(t); if (c) e.className = c; return e; };
+let toastT;
+function toast(m){ const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 2200); }
+
+/* ============================ RÉGLAGES ============================ */
+function getCfg(){ try { return JSON.parse(localStorage.getItem(CFG_KEY) || "{}"); } catch(e){ return {}; } }
+function setCfg(c){ localStorage.setItem(CFG_KEY, JSON.stringify(c)); }
+function hasKey(){ const c = getCfg(); return !!(c.key && c.key.length > 10); }
+function refreshCfgUI(){ $("#cfgDot").classList.toggle("on", hasKey()); }
+$("#settingsBtn").addEventListener("click", () => {
+  const c = getCfg();
+  $("#cfgKey").value = c.key || "";
+  $("#cfgModel").value = c.model || "gpt-4o-mini";
+  $("#cfgBase").value = c.base || "https://api.openai.com/v1";
+  $("#overlay").classList.remove("hide");
+});
+$("#closeCfg").addEventListener("click", () => $("#overlay").classList.add("hide"));
+$("#overlay").addEventListener("click", (e) => { if (e.target.id === "overlay") $("#overlay").classList.add("hide"); });
+$("#saveCfg").addEventListener("click", () => {
+  setCfg({
+    key: $("#cfgKey").value.trim(),
+    model: $("#cfgModel").value.trim() || "gpt-4o-mini",
+    base: $("#cfgBase").value.trim().replace(/\/$/, "") || "https://api.openai.com/v1"
+  });
+  refreshCfgUI();
+  $("#overlay").classList.add("hide");
+  toast(hasKey() ? "IA connectée ✓" : "Réglages enregistrés — mode démo.");
+});
+
+/* ============================ ONGLETS ============================ */
+document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => {
+  document.querySelectorAll(".tab").forEach((x) => x.classList.remove("active"));
+  t.classList.add("active");
+  ["chat","cours","prog"].forEach((v) => $("#view-" + v).classList.toggle("hide", v !== t.dataset.view));
+  if (t.dataset.view === "prog") renderProg();
+  window.scrollTo({ top: 0 });
+}));
+
+/* ============================ PROGRÈS ============================ */
+function getProg(){ try { return JSON.parse(localStorage.getItem(PROG_KEY) || "null") || { drawings: [], steps: {} }; } catch(e){ return { drawings: [], steps: {} }; } }
+function saveProg(p){ localStorage.setItem(PROG_KEY, JSON.stringify(p)); }
+function recordProgress(etape, note, statut){
+  const p = getProg();
+  p.drawings.push({ at: Date.now(), etape, note, statut });
+  p.drawings = p.drawings.slice(-50);
+  const s = p.steps[etape] || { n: 0, best: 0, last: "" };
+  s.n++; s.best = Math.max(s.best, note); s.last = statut;
+  p.steps[etape] = s;
+  saveProg(p);
+  if (!document.querySelector('.tab[data-view="prog"]').classList.contains("active")) {
+    toast("Progrès enregistré : étape " + etape);
+  } else renderProg();
+}
+function renderProg(){
+  const p = getProg();
+  const d = p.drawings;
+  $("#pCount").textContent = d.length;
+  $("#pAvg").textContent = d.length ? (d.reduce((a,x) => a + x.note, 0) / d.length).toFixed(1).replace(".", ",") : "—";
+  $("#pOk").textContent = STEPS.filter((s) => { const x = p.steps[s.n]; return x && (x.last === "validée" || x.best >= 7); }).length;
+  const box = $("#progList"); box.innerHTML = "";
+  STEPS.forEach((s) => {
+    const x = p.steps[s.n];
+    const row = el("div", "pstep");
+    const nm = el("div", "nm"); nm.innerHTML = esc(s.t) + '<div class="det">' + (x ? "Note max " + String(x.best).replace(".", ",") + "/10 · " + x.n + " analyse" + (x.n > 1 ? "s" : "") : "Pas encore évaluée") + "</div>";
+    const ok = x && (x.last === "validée" || x.best >= 7);
+    const b = el("span", "badge " + (!x ? "b-todo" : ok ? "b-ok" : "b-no"));
+    b.textContent = !x ? "à découvrir" : ok ? "validée" : "à revoir";
+    row.appendChild(nm); row.appendChild(b); box.appendChild(row);
+  });
+  const h = $("#histBox"); h.innerHTML = "<h3>Historique</h3>";
+  if (!d.length) { const e = el("div", "hrow"); e.innerHTML = "<span>Aucun dessin analysé pour l'instant.</span><span>📷</span>"; h.appendChild(e); }
+  d.slice(-20).reverse().forEach((x) => {
+    const r = el("div", "hrow");
+    const dt = new Date(x.at).toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
+    r.innerHTML = "<span>Étape " + x.etape + " · " + esc(x.statut) + " · " + String(x.note).replace(".", ",") + "/10</span><span>" + dt + "</span>";
+    h.appendChild(r);
+  });
+}
+$("#resetProg").addEventListener("click", () => { saveProg({ drawings: [], steps: {} }); renderProg(); toast("Progrès effacés."); });
+
+/* ============================ COURS ============================ */
+(function(){
+  const box = $("#coursList");
+  STEPS.forEach((s) => {
+    const c = el("div", "step");
+    c.innerHTML = '<div class="num">' + s.n + '</div><div><h3>' + esc(s.t) + '</h3><p>' + esc(s.d) + '</p><div class="tip">💡 ' + esc(s.tip) + '</div></div>';
+    box.appendChild(c);
+  });
+})();
+
+/* ============================ CHAT ============================ */
+let chat = [];
+try { chat = JSON.parse(localStorage.getItem(CHAT_KEY) || "[]"); } catch(e){ chat = []; }
+let pendingImg = null;
+
+function saveChat(){ localStorage.setItem(CHAT_KEY, JSON.stringify(chat.slice(-40).map((m) => ({ role: m.role, text: m.text, at: m.at })))); }
+function fmt(t){ return esc(t).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/\n/g, "<br>"); }
+
+function renderChat(){
+  const box = $("#msgs"); box.innerHTML = "";
+  if (!chat.length) {
+    const w = el("div", "msg bot");
+    w.innerHTML = '<div class="av">Kr</div><div class="bubble">Salut Ismaël 👋 Moi c\'est Kroki, ton prof de dessin. Pose-moi une question, ou envoie-moi la <strong>photo d\'un de tes dessins</strong> (bouton 📷) : je te dis ce qui est juste et ce qu\'il faut corriger, étape par étape, avec la méthode des cubes.</div>';
+    box.appendChild(w);
+    return;
+  }
+  chat.forEach((m) => {
+    const d = el("div", "msg " + (m.role === "user" ? "me" : "bot"));
+    const av = el("div", "av"); av.textContent = m.role === "user" ? "Toi" : "Kr";
+    const b = el("div", "bubble");
+    if (m.img) { const im = el("img", "pic"); im.src = m.img; im.alt = "Ton dessin"; b.appendChild(im); }
+    const tx = el("div"); tx.innerHTML = fmt(m.text); b.appendChild(tx);
+    d.appendChild(av); d.appendChild(b); box.appendChild(d);
+  });
+  box.scrollTop = box.scrollHeight;
+}
+function addMsg(role, text, img){ chat.push({ role, text, img: img || null, at: Date.now() }); saveChat(); renderChat(); }
+
+function demoReply(q, img){
+  if (img) return "📷 Je vois bien que tu m'envoies un dessin, mais là je suis en mode démo : sans clé API je ne peux pas regarder l'image.\n\nPour activer mon vrai regard : touche ⚙ en haut, colle une clé OpenAI (platform.openai.com), enregistre, puis renvoie ta photo.\n\nEn attendant, la checklist que je vais appliquer :\n1. L'axe est-il droit, le corps tient-il en 7 à 8 têtes ?\n2. La tête est-elle un vrai cube (face + côté) ?\n3. Le thorax et le bassin sont-ils deux boîtes distinctes, avec la taille entre les deux ?\n4. Les membres sont-ils des volumes (cylindres + sphères aux articulations) ?\n5. Les traits de construction rouges ne sont-ils jamais encrés ?";
+  const t = q.toLowerCase();
+  if (t.includes("tête") || t.includes("tete")) return "Une tête de face, en 4 étapes :\n1. Trace un cercle : c'est le crâne.\n2. Coupe-le par une ligne des yeux au milieu, puis une verticale de l'axe du visage.\n3. Le menton descend d'environ un tiers du cercle sous la ligne des yeux.\n4. Place les oreilles entre la ligne des yeux et la base du nez, puis le cou comme un cylindre.\n(Active la clé API dans ⚙ pour un vrai échange.)";
+  if (t.includes("proportion")) return "Les proportions en 3 repères :\n1. Un adulte mesure 7 à 8 têtes de haut.\n2. Les épaules font environ 2 têtes de large.\n3. Le corps se coupe en deux au milieu : la moitié haute = tête + thorax, la moitié basse = bassin + jambes.\n(Active la clé API dans ⚙ pour un vrai échange.)";
+  return "Je suis en mode démo, donc mes réponses sont limitées. Touche ⚙ en haut, colle une clé API OpenAI, et je réponds vraiment à tout — y compris en regardant tes photos de dessins.";
+}
+
+async function askAI(history){
+  const c = getCfg();
+  const msgs = [{ role: "system", content: SYSTEM }].concat(history.map((m) => {
+    if (m.role === "user" && m.img) return { role: "user", content: [ { type: "text", text: m.text || "Analyse mon dessin." }, { type: "image_url", image_url: { url: m.img } } ] };
+    return { role: m.role, content: m.text };
+  }));
+  const res = await fetch(c.base + "/chat/completions", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Authorization": "Bearer " + c.key },
+    body: JSON.stringify({ model: c.model, messages: msgs, temperature: 0.6, max_tokens: 900 })
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error((data.error && data.error.message) || "Erreur API");
+  return data.choices[0].message.content.trim();
+}
+
+async function send(text){
+  const q = (text !== undefined ? text : $("#chatInput").value).trim();
+  if (!q && !pendingImg) return;
+  const img = pendingImg;
+  $("#chatInput").value = ""; $("#chatInput").style.height = "auto";
+  clearPreview();
+  addMsg("user", q || "Analyse mon dessin.", img);
+
+  const box = $("#msgs");
+  const typing = el("div", "msg bot");
+  typing.innerHTML = '<div class="av">Kr</div><div class="bubble typing"><span>●●●</span></div>';
+  box.appendChild(typing); box.scrollTop = box.scrollHeight;
+
+  try {
+    let answer;
+    if (hasKey()) answer = await askAI(chat.slice(-10));
+    else { await new Promise((r) => setTimeout(r, 450)); answer = demoReply(q, img); }
+    typing.remove();
+    const m = answer.match(/\[\[PROGRESS\|etape=(\d)\|note=(\d+(?:[.,]\d+)?)\|statut=([^\]]+)\]\]/i);
+    if (m) {
+      answer = answer.replace(m[0], "").trim();
+      recordProgress(Number(m[1]), parseFloat(m[2].replace(",", ".")), m[3].trim().toLowerCase());
+    }
+    addMsg("assistant", answer);
+  } catch (err) {
+    typing.remove();
+    addMsg("assistant", "Je n'ai pas pu joindre l'IA : " + err.message + "\nVérifie la clé, le modèle (il doit accepter les images, ex. gpt-4o-mini) et l'URL dans les réglages ⚙.");
+  }
+}
+
+function clearPreview(){ pendingImg = null; $("#preview").classList.add("hide"); $("#prevImg").removeAttribute("src"); }
+$("#rmPrev").addEventListener("click", clearPreview);
+
+function shrink(file){
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onload = () => {
+      const max = 1024, r = Math.min(1, max / Math.max(im.width, im.height));
+      const w = Math.round(im.width * r), h = Math.round(im.height * r);
+      const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+      const x = cv.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, w, h); x.drawImage(im, 0, 0, w, h);
+      URL.revokeObjectURL(url);
+      res(cv.toDataURL("image/jpeg", 0.82));
+    };
+    im.onerror = () => rej(new Error("Image illisible"));
+    im.src = url;
+  });
+}
+$("#file").addEventListener("change", async (e) => {
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  try {
+    pendingImg = await shrink(f);
+    $("#prevImg").src = pendingImg;
+    $("#preview").classList.remove("hide");
+    toast("Photo prête — ajoute un mot ou envoie.");
+  } catch (err) { toast("Je n'ai pas réussi à lire cette image."); }
+  e.target.value = "";
+});
+
+$("#sendBtn").addEventListener("click", () => send());
+$("#chatInput").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } });
+$("#chatInput").addEventListener("input", (e) => { e.target.style.height = "auto"; e.target.style.height = Math.min(e.target.scrollHeight, 120) + "px"; });
+document.querySelectorAll("#sugg button").forEach((b) => b.addEventListener("click", () => send(b.dataset.q)));
+$("#clearChat").addEventListener("click", () => { chat = []; pendingImg = null; saveChat(); renderChat(); $("#overlay").classList.add("hide"); toast("Conversation effacée."); });
+
+refreshCfgUI();
+renderChat();
+renderProg();
+</script>
+</body>
+</html>
