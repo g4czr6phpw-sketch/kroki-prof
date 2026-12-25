@@ -200,7 +200,12 @@ const CFG_KEY = "kroki_cfg", CHAT_KEY = "kroki_chat", PROG_KEY = "kroki_prog";
    Pour Google AdSense (une fois ton site accepté) : mets ton identifiant client et le slot. */
 const CONFIG = {
   sponsor: { emoji: "🎨", titre: "Espace sponsor", texte: "", url: "" },
-  adsense: { client: "", slot: "" }
+  adsense: { client: "", slot: "" },
+  // Clé offerte à tous les visiteurs (ex. ta clé gratuite Google AI Studio, format AIza...).
+  // ATTENTION : tout le monde peut la lire dans le code. Pour la cacher, il faut un petit serveur.
+  clePartagee: "",
+  basePartage: "https://generativelanguage.googleapis.com/v1beta/openai",
+  modelePartage: "gemini-3.8-flash"
 };
 
 function renderAds(){
@@ -241,7 +246,8 @@ function toast(m){ const t = $("#toast"); t.textContent = m; t.classList.add("on
 /* ============================ RÉGLAGES ============================ */
 function getCfg(){ try { return JSON.parse(localStorage.getItem(CFG_KEY) || "{}"); } catch(e){ return {}; } }
 function setCfg(c){ localStorage.setItem(CFG_KEY, JSON.stringify(c)); }
-function hasKey(){ const c = getCfg(); return !!(c.key && c.key.length > 10); }
+function clePartagee(){ return (CONFIG.clePartagee || "").trim(); }
+function hasKey(){ const c = getCfg(); return !!(c.key && c.key.length > 10) || clePartagee().length > 10; }
 function refreshCfgUI(){ $("#cfgDot").classList.toggle("on", hasKey()); }
 $("#settingsBtn").addEventListener("click", () => {
   const c = getCfg();
@@ -361,7 +367,9 @@ function demoReply(q, img){
 }
 
 async function askAI(history){
-  const c = getCfg();
+  const c0 = getCfg();
+  const perso = c0.key && c0.key.length > 10;
+  const c = perso ? c0 : { key: clePartagee(), base: CONFIG.basePartage, model: CONFIG.modelePartage };
   const msgs = [{ role: "system", content: SYSTEM }].concat(history.map((m) => {
     if (m.role === "user" && m.img) return { role: "user", content: [ { type: "text", text: m.text || "Analyse mon dessin." }, { type: "image_url", image_url: { url: m.img } } ] };
     return { role: m.role, content: m.text };
